@@ -1,0 +1,104 @@
+# Example requests for testing the Email API
+
+### Health Check
+GET http://localhost:3000/api/health
+
+### Test Email Configuration
+GET http://localhost:3000/api/test-config
+
+### Send Email - Basic
+POST http://localhost:3000/api/send-email
+Content-Type: application/json
+
+{
+  "receiverEmail": "test@example.com",
+  "message": "This is a test email from the API!"
+}
+
+### Send Email - With Subject
+POST http://localhost:3000/api/send-email
+Content-Type: application/json
+
+{
+  "receiverEmail": "test@example.com",
+  "message": "This is a test email with a custom subject!",
+  "subject": "Custom Subject Line"
+}
+
+### Send Email - Multiline Message
+POST http://localhost:3000/api/send-email
+Content-Type: application/json
+
+{
+  "receiverEmail": "test@example.com",
+  "message": "This is line 1.\nThis is line 2.\nThis is line 3.",
+  "subject": "Multiline Test Email"
+}
+
+### Send Email with Attachments - Single File
+POST http://localhost:3000/api/send-email-with-attachments
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="receiverEmail"
+
+test@example.com
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="message"
+
+This email contains an attachment. Please find the attached file.
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="subject"
+
+Email with Attachment
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="attachments"; filename="sample-attachment.txt"
+Content-Type: text/plain
+
+< ./sample-attachment.txt
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### Send Email with Multiple Attachments
+POST http://localhost:3000/api/send-email-with-attachments
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="receiverEmail"
+
+test@example.com
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="message"
+
+This email contains multiple attachments.
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="subject"
+
+Email with Multiple Attachments
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="attachments"; filename="sample-attachment.txt"
+Content-Type: text/plain
+
+< ./sample-attachment.txt
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="attachments"; filename="package.json"
+Content-Type: application/json
+
+< ./package.json
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### Error Test - Missing Fields
+POST http://localhost:3000/api/send-email
+Content-Type: application/json
+
+{
+  "receiverEmail": "test@example.com"
+}
+
+### Error Test - Invalid Email
+POST http://localhost:3000/api/send-email
+Content-Type: application/json
+
+{
+  "receiverEmail": "invalid-email",
+  "message": "This should fail due to invalid email format"
+}

@@ -1,0 +1,345 @@
+{
+  "info": {
+    "name": "Email API with Attachments",
+    "description": "Complete collection for testing Email API endpoints including attachment functionality",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "test_email",
+      "value": "test@example.com"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has success field\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('success', true);",
+              "});",
+              "",
+              "pm.test(\"Response contains timestamp\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('timestamp');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Test Email Configuration",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/test-config",
+          "host": ["{{base_url}}"],
+          "path": ["test-config"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Email configuration is valid\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "    pm.expect(jsonData.message).to.include('configuration is valid');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Send Basic Email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"receiverEmail\": \"{{test_email}}\",\n  \"message\": \"This is a test email sent from Postman using the Email API. The message demonstrates the basic email functionality without any attachments.\",\n  \"subject\": \"Test Email from Postman API\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/send-email",
+          "host": ["{{base_url}}"],
+          "path": ["send-email"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Email sent successfully\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "    pm.expect(jsonData.messageId).to.exist;",
+              "    pm.expect(jsonData.recipient).to.equal(pm.collectionVariables.get('test_email'));",
+              "});",
+              "",
+              "pm.test(\"Response time is acceptable\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(10000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Send Email with Single Attachment",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "receiverEmail",
+              "value": "{{test_email}}",
+              "type": "text"
+            },
+            {
+              "key": "message",
+              "value": "This email contains a single attachment. Please find the attached file for your review.",
+              "type": "text"
+            },
+            {
+              "key": "subject",
+              "value": "Single File Attachment - Postman Test",
+              "type": "text"
+            },
+            {
+              "key": "attachments",
+              "type": "file",
+              "src": "sample-attachment.txt"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/send-email-with-attachments",
+          "host": ["{{base_url}}"],
+          "path": ["send-email-with-attachments"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Email with attachment sent successfully\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "    pm.expect(jsonData.attachmentCount).to.equal(1);",
+              "    pm.expect(jsonData.attachments).to.be.an('array');",
+              "    pm.expect(jsonData.messageId).to.exist;",
+              "});",
+              "",
+              "pm.test(\"Response time is acceptable\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(15000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Send Email with Multiple Attachments",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "receiverEmail",
+              "value": "{{test_email}}",
+              "type": "text"
+            },
+            {
+              "key": "message",
+              "value": "This email contains multiple attachments demonstrating the API's capability to handle several files in a single request. Please review all attached documents.",
+              "type": "text"
+            },
+            {
+              "key": "subject",
+              "value": "Multiple Attachments - Postman Test",
+              "type": "text"
+            },
+            {
+              "key": "attachments",
+              "type": "file",
+              "src": "sample-attachment.txt"
+            },
+            {
+              "key": "attachments",
+              "type": "file",
+              "src": "package.json"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/send-email-with-attachments",
+          "host": ["{{base_url}}"],
+          "path": ["send-email-with-attachments"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Email with multiple attachments sent successfully\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "    pm.expect(jsonData.attachmentCount).to.be.above(1);",
+              "    pm.expect(jsonData.attachments).to.be.an('array');",
+              "    pm.expect(jsonData.attachments.length).to.be.above(1);",
+              "});",
+              "",
+              "pm.test(\"Response time is acceptable\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(20000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Error Test: Missing Fields",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"receiverEmail\": \"{{test_email}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/send-email",
+          "host": ["{{base_url}}"],
+          "path": ["send-email"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Error message indicates missing fields\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.be.false;",
+              "    pm.expect(jsonData.error).to.include('required');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Error Test: Invalid Email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"receiverEmail\": \"invalid-email-format\",\n  \"message\": \"This should fail due to invalid email format\",\n  \"subject\": \"Error Test\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/send-email",
+          "host": ["{{base_url}}"],
+          "path": ["send-email"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Error message indicates invalid email\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.be.false;",
+              "    pm.expect(jsonData.error).to.include('Invalid email format');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set collection variables",
+          "pm.collectionVariables.set('base_url', 'http://localhost:3000/api');",
+          "pm.collectionVariables.set('test_email', 'test@example.com');"
+        ]
+      }
+    }
+  ]
+}

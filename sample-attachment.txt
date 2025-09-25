@@ -1,0 +1,9 @@
+# Test file for attachment
+This is a sample text file that can be used as an attachment for testing the email API with attachments feature.
+
+## Features tested:
+- Text file attachment
+- Email with attachment functionality
+- File cleanup after sending
+
+Created on: September 25, 2025

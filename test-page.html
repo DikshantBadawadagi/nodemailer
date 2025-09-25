@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Email API Test Page</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #f5f5f5;
+      }
+      .container {
+        background-color: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        color: #333;
+        text-align: center;
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #555;
+      }
+      input,
+      textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 16px;
+      }
+      textarea {
+        min-height: 100px;
+        resize: vertical;
+      }
+      button {
+        background-color: #007bff;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        margin-right: 10px;
+      }
+      button:hover {
+        background-color: #0056b3;
+      }
+      .result {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 4px;
+        white-space: pre-wrap;
+      }
+      .success {
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+      }
+      .error {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+      }
+      .file-info {
+        font-size: 12px;
+        color: #666;
+        margin-top: 5px;
+      }
+      .section {
+        margin-bottom: 30px;
+        padding: 20px;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+      }
+      .section h2 {
+        margin-top: 0;
+        color: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>📧 Email API Test Page</h1>
+
+      <!-- Basic Email Section -->
+      <div class="section">
+        <h2>Send Basic Email</h2>
+        <form id="basicEmailForm">
+          <div class="form-group">
+            <label for="basicEmail">Recipient Email:</label>
+            <input type="email" id="basicEmail" required />
+          </div>
+          <div class="form-group">
+            <label for="basicSubject">Subject:</label>
+            <input type="text" id="basicSubject" placeholder="Optional" />
+          </div>
+          <div class="form-group">
+            <label for="basicMessage">Message:</label>
+            <textarea
+              id="basicMessage"
+              required
+              placeholder="Your email message here..."
+            ></textarea>
+          </div>
+          <button type="submit">Send Basic Email</button>
+        </form>
+        <div id="basicResult" class="result" style="display: none"></div>
+      </div>
+
+      <!-- Email with Attachments Section -->
+      <div class="section">
+        <h2>Send Email with Attachments</h2>
+        <form id="attachmentEmailForm" enctype="multipart/form-data">
+          <div class="form-group">
+            <label for="attachmentEmail">Recipient Email:</label>
+            <input type="email" id="attachmentEmail" required />
+          </div>
+          <div class="form-group">
+            <label for="attachmentSubject">Subject:</label>
+            <input type="text" id="attachmentSubject" placeholder="Optional" />
+          </div>
+          <div class="form-group">
+            <label for="attachmentMessage">Message:</label>
+            <textarea
+              id="attachmentMessage"
+              required
+              placeholder="Your email message here..."
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label for="attachments">Attachments:</label>
+            <input
+              type="file"
+              id="attachments"
+              multiple
+              accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.gif"
+            />
+            <div class="file-info">
+              Supported: PDF, DOC, DOCX, XLS, XLSX, TXT, JPG, PNG, GIF (Max 5
+              files, 10MB each)
+            </div>
+          </div>
+          <button type="submit">Send Email with Attachments</button>
+        </form>
+        <div id="attachmentResult" class="result" style="display: none"></div>
+      </div>
+
+      <!-- Server Status Section -->
+      <div class="section">
+        <h2>Server Status</h2>
+        <button onclick="checkHealth()">Check Health</button>
+        <button onclick="testConfig()">Test Email Config</button>
+        <div id="statusResult" class="result" style="display: none"></div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "http://localhost:3000/api";
+
+      // Basic email form
+      document
+        .getElementById("basicEmailForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const email = document.getElementById("basicEmail").value;
+          const subject = document.getElementById("basicSubject").value;
+          const message = document.getElementById("basicMessage").value;
+
+          try {
+            const response = await fetch(`${API_BASE}/send-email`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                receiverEmail: email,
+                subject: subject || undefined,
+                message: message,
+              }),
+            });
+
+            const result = await response.json();
+            showResult("basicResult", result, response.ok);
+          } catch (error) {
+            showResult("basicResult", { error: error.message }, false);
+          }
+        });
+
+      // Attachment email form
+      document
+        .getElementById("attachmentEmailForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const email = document.getElementById("attachmentEmail").value;
+          const subject = document.getElementById("attachmentSubject").value;
+          const message = document.getElementById("attachmentMessage").value;
+          const fileInput = document.getElementById("attachments");
+
+          const formData = new FormData();
+          formData.append("receiverEmail", email);
+          formData.append("message", message);
+          if (subject) formData.append("subject", subject);
+
+          // Add files
+          for (let file of fileInput.files) {
+            formData.append("attachments", file);
+          }
+
+          try {
+            const response = await fetch(
+              `${API_BASE}/send-email-with-attachments`,
+              {
+                method: "POST",
+                body: formData,
+              }
+            );
+
+            const result = await response.json();
+            showResult("attachmentResult", result, response.ok);
+          } catch (error) {
+            showResult("attachmentResult", { error: error.message }, false);
+          }
+        });
+
+      // Health check
+      async function checkHealth() {
+        try {
+          const response = await fetch(`${API_BASE}/health`);
+          const result = await response.json();
+          showResult("statusResult", result, response.ok);
+        } catch (error) {
+          showResult("statusResult", { error: error.message }, false);
+        }
+      }
+
+      // Test configuration
+      async function testConfig() {
+        try {
+          const response = await fetch(`${API_BASE}/test-config`);
+          const result = await response.json();
+          showResult("statusResult", result, response.ok);
+        } catch (error) {
+          showResult("statusResult", { error: error.message }, false);
+        }
+      }
+
+      // Show result helper
+      function showResult(elementId, result, isSuccess) {
+        const resultDiv = document.getElementById(elementId);
+        resultDiv.style.display = "block";
+        resultDiv.className = `result ${isSuccess ? "success" : "error"}`;
+        resultDiv.textContent = JSON.stringify(result, null, 2);
+      }
+
+      // File input change handler to show selected files
+      document
+        .getElementById("attachments")
+        .addEventListener("change", function (e) {
+          const files = Array.from(e.target.files);
+          const fileInfo = document.querySelector(".file-info");
+
+          if (files.length > 0) {
+            const fileNames = files.map((f) => f.name).join(", ");
+            fileInfo.textContent = `Selected: ${fileNames}`;
+          } else {
+            fileInfo.textContent =
+              "Supported: PDF, DOC, DOCX, XLS, XLSX, TXT, JPG, PNG, GIF (Max 5 files, 10MB each)";
+          }
+        });
+    </script>
+  </body>
+</html>
